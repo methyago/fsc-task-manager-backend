@@ -30,6 +30,17 @@ app.post("/tasks", async (req, res) => {
     }
 });
 
+app.delete("/tasks/:taskId", async (req, res) => {
+    try {
+        const deletedTask = await TaskModel.findByIdAndDelete(
+            req.params.taskId
+        );
+        res.status(200).send(deletedTask);
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+});
+
 app.listen(8000, () => {
     console.log("Listening on port 8000!");
 });
