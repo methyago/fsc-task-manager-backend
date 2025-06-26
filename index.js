@@ -41,6 +41,18 @@ app.delete("/tasks/:taskId", async (req, res) => {
     }
 });
 
+app.get("/tasks/:taskId", async (req, res) => {
+    try {
+        const task = await TaskModel.findById(req.params.taskId);
+        if (!task) {
+            return res.status(404).send("Task not found!");
+        }
+        return res.status(200).send(task);
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+});
+
 app.listen(8000, () => {
     console.log("Listening on port 8000!");
 });
