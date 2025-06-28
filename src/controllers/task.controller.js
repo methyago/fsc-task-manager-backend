@@ -4,6 +4,7 @@ const {
     internalServerError,
 } = require("../errors/mongodb.errors");
 const { notAllowedFieldsToUpdate } = require("../errors/general.errors");
+const mongoose = require("mongoose");
 
 class TaskController {
     constructor(req, res) {
