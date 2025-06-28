@@ -1,4 +1,8 @@
 const TaskModel = require("../models/task.model");
+const {
+    notFoundError,
+    internalServerError,
+} = require("../errors/mongodb.errors");
 
 class TaskController {
     constructor(req, res) {
@@ -11,7 +15,7 @@ class TaskController {
             const tasks = await TaskModel.find({});
             this.res.status(200).send(tasks);
         } catch (error) {
-            this.res.status(500).send(error.message);
+            return internalServerError(this.res, error);
         }
     }
 
@@ -22,7 +26,7 @@ class TaskController {
 
             this.res.status(201).send(newTask);
         } catch (error) {
-            this.res.status(500).send(error.message);
+            return internalServerError(this.res, error);
         }
     }
 
@@ -33,7 +37,7 @@ class TaskController {
             );
             this.res.status(200).send(deletedTask);
         } catch (error) {
-            this.res.status(500).send(error.message);
+            return internalServerError(this.res, error);
         }
     }
 
@@ -41,11 +45,11 @@ class TaskController {
         try {
             const task = await TaskModel.findById(this.req.params.taskId);
             if (!task) {
-                return this.res.status(404).send("Task not found!");
+                return notFoundError(this.res, "Task not found!");
             }
             return this.res.status(200).send(task);
         } catch (error) {
-            this.res.status(500).send(error.message);
+            return internalServerError(this.res, error);
         }
     }
 
@@ -53,6 +57,10 @@ class TaskController {
         try {
             const taskId = this.req.params.taskId;
             const taskToUpdate = await TaskModel.findById(taskId);
+            if (!taskToUpdate) {
+                return notFoundError(this.res, "Task not found!");
+            }
+
             const allowedUpdates = ["isCompleted"];
 
             const requestedUpdates = Object.keys(this.req.body);
@@ -60,6 +68,10 @@ class TaskController {
             for (const update of requestedUpdates) {
                 if (allowedUpdates.includes(update)) {
                     taskToUpdate[update] = this.req.body[update];
+                } else {
+                    return this.res
+                        .status(400)
+                        .send("Um ou mais campos não são editáveis.");
                 }
             }
 
@@ -67,7 +79,7 @@ class TaskController {
 
             return this.res.status(200).send(taskToUpdate);
         } catch (error) {
-            this.res.status(500).send(error.message);
+            return internalServerError(this.res, error);
         }
     }
 }
