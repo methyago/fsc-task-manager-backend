@@ -3,6 +3,7 @@ const {
     notFoundError,
     internalServerError,
 } = require("../errors/mongodb.errors");
+const { notAllowedFieldsToUpdate } = require("../errors/general.errors");
 
 class TaskController {
     constructor(req, res) {
@@ -69,9 +70,7 @@ class TaskController {
                 if (allowedUpdates.includes(update)) {
                     taskToUpdate[update] = this.req.body[update];
                 } else {
-                    return this.res
-                        .status(400)
-                        .send("Um ou mais campos não são editáveis.");
+                    return notAllowedFieldsToUpdate(this.res);
                 }
             }
 
